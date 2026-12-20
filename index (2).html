@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прикрась ялинку — текстовий процесор</title>
+<meta name="claude:search" content="Інтерактивна різдвяна сторінка-тренажер з інформатики для 5 класу на тему «Текстовий процесор». Учні виконують завдання у віконцях, схожих на Google Документи: форматування тексту, списки, таблиці, вирівнювання, обтікання, орієнтація сторінки та логічні завдання. За кожне правильне завдання на ялинці з'являються іграшки, а наприкінці над нею крутиться колядна зірка. Блакитне тло з падаючим сніжком.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#9fd8ff;--sky2:#d8f1ff;--ink:#12324f;--red:#d62828;--green:#2b8a3e;--gold:#e0a100;--blue:#1a73e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 100%) fixed;color:var(--ink);font:16px/1.55 Nunito,"Segoe UI",Arial,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-weight:900;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.top{max-width:1320px;margin:0 auto;padding:22px 16px 6px}
+.top h1{font-size:clamp(30px,4.6vw,50px);color:#0b3a66}
+.top p{margin:6px 0 0;font-size:17px;max-width:70ch;font-weight:600}
+.wrap{max-width:1320px;margin:0 auto;padding:12px 16px 60px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+.tc{position:sticky;top:12px;height:calc(100vh - 24px);display:flex;flex-direction:column;align-items:center}
+.cnt{background:#fff;border-radius:999px;padding:8px 18px;font-weight:800;box-shadow:0 4px 14px #0b3a6622;font-size:17px}
+.cnt b{color:var(--red);font-size:22px}
+#tree{flex:1;width:100%;height:100%;min-height:0;overflow:visible}
+.rst{background:none;border:0;color:#0b3a66;text-decoration:underline;font-weight:700;padding:8px;min-height:44px}
+.fab{display:none}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.tc{position:static;height:min(78vh,620px)}
+.fab{display:block;position:fixed;right:12px;bottom:12px;z-index:70;background:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:800;box-shadow:0 4px 16px #0b3a6640;min-height:44px}}
+.orn{transform-box:fill-box;transform-origin:50% 0}
+.orn.new{animation:pop .7s cubic-bezier(.3,1.6,.5,1),sw 3.2s ease-in-out .7s infinite}
+.orn.shown{animation:sw 3.2s ease-in-out infinite}
+@keyframes pop{0%{transform:scale(0) translateY(-40px);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes sw{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.burst{transform-box:fill-box;transform-origin:center;animation:bu .8s ease-out forwards}
+@keyframes bu{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.4);opacity:0}}
+.lt{animation:tw 1.8s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
+#star{opacity:0;transition:opacity 1s}
+#star.on{opacity:1}
+#ghost{opacity:.22}
+#star.on~#ghost{display:none}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.glow{transform-box:fill-box;transform-origin:center;animation:gl 2.4s ease-in-out infinite}
+@keyframes gl{0%,100%{transform:scale(.9);opacity:.6}50%{transform:scale(1.15);opacity:1}}
+</style>
+
+<header class="top">
+  <h1>Прикрась ялинку!</h1>
+  <p>Текстовий процесор · 5 клас. Виконуй завдання у віконцях-документах і натискай «Перевірити». За кожне правильне завдання на ялинці з'являються іграшки. Прикрасиш усю — засяє колядна зірка!</p>
+</header>
+
+<div class="wrap">
+<aside class="tc" id="treecol">
+  <div class="cnt" id="cnt">На ялинці: <b id="cn">0</b> з 20 іграшок</div>
+  <svg id="tree" viewBox="0 -30 400 590" aria-label="Ялинка">
+    <defs>
+      <linearGradient id="gT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fb35a"/><stop offset="1" stop-color="#16602a"/></linearGradient>
+      <linearGradient id="gT2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34a14f"/><stop offset="1" stop-color="#11521f"/></linearGradient>
+      <radialGradient id="gM" cx=".35" cy=".35"><stop offset="0" stop-color="#ffb347"/><stop offset=".7" stop-color="#f57c00"/><stop offset="1" stop-color="#d35400"/></radialGradient>
+      <linearGradient id="gL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8860b"/><stop offset=".45" stop-color="#ffe17a"/><stop offset="1" stop-color="#b8860b"/></linearGradient>
+      <radialGradient id="gS" cx=".5" cy=".5"><stop offset="0" stop-color="#fff6b0"/><stop offset="1" stop-color="#fff6b0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="200" cy="532" rx="185" ry="22" fill="#fff" opacity=".9"/>
+    <rect x="180" y="470" width="40" height="58" rx="4" fill="#7a4a24"/>
+    <rect x="186" y="470" width="8" height="58" fill="#94603a"/>
+    <path d="M200 285 L30 482 Q200 505 370 482Z" fill="url(#gT2)"/>
+    <path d="M200 195 L58 385 Q200 405 342 385Z" fill="url(#gT)"/>
+    <path d="M200 115 L88 272 Q200 290 312 272Z" fill="url(#gT2)"/>
+    <path d="M200 40 L118 172 Q200 188 282 172Z" fill="url(#gT)"/>
+    <path d="M200 40 L200 172 Q240 182 282 172Z M200 115 L200 280 Q260 286 312 272Z M200 195 L200 395 Q280 400 342 385Z M200 285 L200 495 Q300 498 370 482Z" fill="#0b3d17" opacity=".18"/>
+    <g id="gifts">
+      <rect x="92" y="488" width="62" height="44" rx="3" fill="#d62828"/><rect x="118" y="488" width="10" height="44" fill="#ffd23f"/><rect x="92" y="504" width="62" height="9" fill="#ffd23f"/>
+      <path d="M123 488 q-16 -16 -20 -2 q6 4 20 2 q14 2 20 -2 q-4 -14 -20 2z" fill="#ffd23f"/>
+      <rect x="238" y="498" width="50" height="34" rx="3" fill="#1d4ed8"/><rect x="258" y="498" width="9" height="34" fill="#fff"/>
+      <rect x="294" y="482" width="42" height="50" rx="3" fill="#2b8a3e"/><rect x="294" y="500" width="42" height="8" fill="#e63946"/>
+    </g>
+    <g id="lights"></g>
+    <g id="orns"></g>
+    <g id="star"></g>
+    <g id="ghost"></g>
+  </svg>
+  <button class="rst" id="rst">Почати спочатку</button>
+</aside>
+
+<main id="tasks">
+<style>
+.task{background:#fff;border-radius:18px;padding:22px clamp(14px,2.4vw,28px);margin-bottom:22px;box-shadow:0 6px 22px #0b3a661f;border:3px solid transparent;transition:border-color .4s}
+.task.done{border-color:#40c057}
+.task>header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:900;font-size:19px}
+.task.done .n{background:#2f9e44}
+.task h2{font-size:clamp(21px,2.6vw,27px);flex:1}
+.rw{background:#fff4d6;color:#8a5a00;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.task p{margin:6px 0}
+.hint{margin:6px 0 10px;padding-left:22px}
+.hint li{margin:2px 0}
+.kicker{font-weight:800;color:#0b3a66;margin-top:14px}
+.sample{position:relative;border:2px dashed #9cc7ec;border-radius:12px;padding:26px 16px 14px;margin:12px 0 14px;background:#f8fbff;user-select:none;-webkit-user-select:none}
+.sample .lab{position:absolute;top:-12px;left:14px;background:#1a73e8;color:#fff;font-size:13px;font-weight:800;border-radius:6px;padding:2px 10px}
+.sample .pg{background:#fff;font:11pt Arial,sans-serif;color:#000;padding:14px 22px;box-shadow:0 1px 3px #0002;border-radius:2px}
+.sample .pg ul,.sample .pg ol{margin:4px 0;padding-left:28px}
+.sample .pg p{margin:0 0 4px}
+.sq{border-collapse:collapse}
+.sq td{border:1px solid #000;width:58px;height:46px;text-align:center;font-size:18pt}
+.act{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.chk{background:var(--red);color:#fff;border:0;border-radius:999px;padding:10px 26px;font-weight:800;font-size:17px;min-height:44px;box-shadow:0 3px 0 #9b1c1c}
+.chk:active{transform:translateY(2px);box-shadow:0 1px 0 #9b1c1c}
+.task.done .chk{background:#2f9e44;box-shadow:0 3px 0 #1e6b2d}
+.fb{font-weight:700;flex:1 1 240px}
+.fb.ok{color:#2b8a3e}.fb.bad{color:#c92a2a}
+.al td{padding:2px 6px}
+.al .ic{width:22px;height:22px;fill:#5f6368;vertical-align:middle}
+.match{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:12px}
+.mc{border:2px solid #dbe7f3;border-radius:12px;padding:10px;background:#f8fbff;display:flex;flex-direction:column;gap:8px;align-items:center}
+.mc.bad{border-color:#fa5252}.mc.ok{border-color:#40c057}
+.mc svg{width:100%;max-width:150px;height:auto}
+.mc .ltr{font-weight:900;color:#0b3a66}
+.mc select,.num{font:inherit;font-size:16px;padding:8px;border:2px solid #b9cde2;border-radius:8px;background:#fff;width:100%;min-height:44px}
+.num{width:90px;text-align:center}
+.q{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.q label{font-weight:800;display:flex;gap:8px;align-items:center}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.words span{background:#eef6ff;border:1px solid #b9d7f5;border-radius:8px;padding:3px 10px;font-weight:700}
+.detx{font-size:17px;background:#fff8e1;border-left:5px solid #f2b705;padding:10px 14px;border-radius:6px;user-select:none;-webkit-user-select:none}
+</style>
+
+<section class="task" id="t1">
+  <header><span class="n">1</span><h2>Різдвяне привітання</h2><span class="rw">+1 іграшка</span></header>
+  <p>Набери слова <b>Вітаю з Різдвом!</b> і оформи їх так само, як у зразку. Копіювати текст не можна — тільки набирати самостійно!</p>
+  <ul class="hint"><li>Розмір шрифту — <b>24</b></li><li>Колір тексту — <b>червоний (темний 1)</b></li><li>Колір виділення — <b>жовтий</b></li><li><b>Підкреслення</b></li></ul>
+  <div class="sample"><span class="lab">Зразок</span><div class="pg"><span style="font-size:24pt;color:#cc0000;background:#ffff00;text-decoration:underline">Вітаю з Різдвом!</span></div></div>
+  <div class="doc" data-id="t1" data-title="Різдвяне привітання" data-ph="Набери тут: Вітаю з Різдвом!"></div>
+  <div class="act"><button class="chk" data-t="t1">Перевірити</button><div class="fb" id="fb-t1"></div></div>
+</section>
+
+<section class="task" id="t2">
+  <header><span class="n">2</span><h2>Маркований список: що головне на Різдво</h2><span class="rw">+2 іграшки</span></header>
+  <p>Створи <b>маркований список</b> людяних цінностей, як у зразку. Скористайся кнопкою «Маркований список» на панелі інструментів.</p>
+  <div class="sample"><span class="lab">Зразок</span><div class="pg"><p><b>Що головне на Різдво:</b></p><ul><li>Мир</li><li>Злагода</li><li>Родинне єднання</li><li>Тепло</li><li>Надія</li><li>Любов</li><li>Милосердя</li><li>Традиції</li></ul></div></div>
+  <div class="doc" data-id="t2" data-title="Що головне на Різдво" data-ph="Набери заголовок і створи маркований список…"></div>
+  <div class="act"><button class="chk" data-t="t2">Перевірити</button><div class="fb" id="fb-t2"></div></div>
+</section>
+
+<section class="task" id="t3">
+  <header><span class="n">3</span><h2>Нумерований список: плани на наступний рік</h2><span class="rw">+2 іграшки</span></header>
+  <p>Створи <b>нумерований список</b> планів на наступний рік за зразком. Скористайся кнопкою «Нумерований список».</p>
+  <div class="sample"><span class="lab">Зразок</span><div class="pg"><p><b>Мої плани на наступний рік:</b></p><ol><li>Прочитати 20 книг</li><li>Поїхати у подорож</li><li>Вчитися краще</li><li>Допомагати батькам</li><li>Займатися спортом</li></ol></div></div>
+  <div class="doc" data-id="t3" data-title="Мої плани" data-ph="Набери заголовок і створи нумерований список…"></div>
+  <div class="act"><button class="chk" data-t="t3">Перевірити</button><div class="fb" id="fb-t3"></div></div>
+</section>
+
+<section class="task" id="t4">
+  <header><span class="n">4</span><h2>Таблиця «Магічний квадрат»</h2><span class="rw">+3 іграшки</span></header>
+  <p>Магічний квадрат — це таблиця, у якій сума чисел у кожному рядку, стовпці та діагоналі однакова (тут — 15). Додай таблицю <b>3 × 3</b> і оформи її, як у зразку.</p>
+  <ul class="hint">
+    <li>Кнопка <b>«Вставити таблицю»</b> → вибери 3 × 3.</li>
+    <li>Щоб залити клітинку кольором: постав у неї курсор і натисни <b>«Колір заливки клітинки»</b> (відерце).</li>
+    <li>Кутові клітинки: заливка <b>жовтий (світлий 3)</b>, числа <b>червоні</b>.</li>
+    <li>Клітинки посередині сторін: заливка <b>синій (світлий 3)</b>, числа <b>сині</b>.</li>
+    <li>Центр: заливка <b>червоний (світлий 3)</b>, число <b>фіолетове й жирне</b>.</li>
+    <li>Шрифти, як у зразку (Comic Sans MS, Georgia) — за бажанням.</li>
+  </ul>
+  <div class="sample"><span class="lab">Зразок</span><div class="pg"><table class="sq" id="sqs"></table></div></div>
+  <div class="doc" data-id="t4" data-title="Магічний квадрат" data-table="1" data-ph="Встав таблицю 3 × 3…"></div>
+  <div class="act"><button class="chk" data-t="t4">Перевірити</button><div class="fb" id="fb-t4"></div></div>
+</section>
+
+<section class="task" id="t5a">
+  <header><span class="n">5</span><h2>Обтікання зображення текстом</h2><span class="rw">+2 іграшки</span></header>
+  <p>На кожному малюнку — сторінка з зображенням Святого Миколая. Під кожним малюнком обери, який спосіб обтікання текстом використано.</p>
+  <div class="match" id="m-t5a"></div>
+  <div class="act"><button class="chk" data-t="t5a">Перевірити</button><div class="fb" id="fb-t5a"></div></div>
+</section>
+
+<section class="task" id="t5b">
+  <header><span class="n">5б</span><h2>Вирівнювання слів колядки</h2><span class="rw">+2 шари</span></header>
+  <p>Вирівняй кожен рядок колядки так, як показано в зразку. Постав курсор у рядок і натисни потрібну кнопку вирівнювання.</p>
+  <div class="sample"><span class="lab">Зразок</span><div class="pg"><table class="al" style="width:100%" id="als"></table></div></div>
+  <div class="doc" data-id="t5b" data-title="Колядка"></div>
+  <div class="act"><button class="chk" data-t="t5b">Перевірити</button><div class="fb" id="fb-t5b"></div></div>
+</section>
+
+<section class="task" id="t6">
+  <header><span class="n">6</span><h2>Сторінка документа</h2><span class="rw">+2 шари</span></header>
+  <p>Розглянь малюнки та обери пару до кожного: книжкова чи альбомна орієнтація, верхній чи нижній колонтитул.</p>
+  <div class="match" id="m-t6"></div>
+  <div class="act"><button class="chk" data-t="t6">Перевірити</button><div class="fb" id="fb-t6"></div></div>
+</section>
+
+<section class="task" id="t7">
+  <header><span class="n">7</span><h2>Логічне завдання: «Детектив помилок»</h2><span class="rw">+2 іграшки</span></header>
+  <p>У тексті заховано помилки оформлення. Знайди їх і виправ прямо в документі.</p>
+  <div class="detx">Київ -столиця України .Це велике та красиве місто ,розташоване на річці Дніпро. У Києві є багато парків ,музеїв та театрів.</div>
+  <ol class="hint">
+    <li>Виправ пробіли біля розділових знаків (кома, крапка, тире). <i>Підказка: пробіл ставиться ПІСЛЯ коми чи крапки, а не перед ними. Тире відокремлюється пробілами з обох боків.</i></li>
+    <li>Зроби так, щоб перше слово <b>Київ</b> виділялося як заголовок, <b>не змінюючи розмір шрифту</b> (використай накреслення або колір).</li>
+  </ol>
+  <div class="doc" data-id="t7" data-title="Детектив помилок"></div>
+  <div class="act"><button class="chk" data-t="t7">Перевірити</button><div class="fb" id="fb-t7"></div></div>
+</section>
+
+<section class="task" id="t8">
+  <header><span class="n">8</span><h2>Логічне завдання: «Лабіринт таблиць»</h2><span class="rw">+2 іграшки</span></header>
+  <p>Є список предметів і тварин:</p>
+  <div class="words"><span>Стіл</span><span>Кіт</span><span>Олівець</span><span>Собака</span><span>Зошит</span><span>Папуга</span><span>Гумка</span><span>Хом'як</span></div>
+  <p class="kicker">Крок 1. Порахуй, скільки рядків і стовпців знадобиться, щоб розподілити ці слова на дві категорії — «Шкільне приладдя» та «Домашні тварини» — разом із заголовками стовпців.</p>
+  <div class="q"><label>Рядків: <input class="num" id="q-rows" type="number" min="1" max="20" inputmode="numeric"></label><label>Стовпців: <input class="num" id="q-cols" type="number" min="1" max="20" inputmode="numeric"></label><button class="chk" data-t="t8a">Перевірити відповідь</button></div>
+  <div class="fb" id="fb-t8a"></div>
+  <p class="kicker">Крок 2. Створи цю таблицю: у першому рядку — заголовки «Шкільне приладдя» та «Домашні тварини», нижче — слова зі списку.</p>
+  <div class="doc" data-id="t8" data-title="Лабіринт таблиць" data-table="1" data-ph="Встав таблицю…"></div>
+  <div class="act"><button class="chk" data-t="t8b">Перевірити таблицю</button><div class="fb" id="fb-t8b"></div></div>
+</section>
+
+<section class="task" id="t9">
+  <header><span class="n">9</span><h2>Логічне завдання: «Ребус зі шрифтами»</h2><span class="rw">+2 іграшки</span></header>
+  <p>У документі вже написано фразу <b>«Сонце світить яскраво, а сніг швидко тане».</b> Оформи її:</p>
+  <ol class="hint">
+    <li>Слова, які позначають дію (дієслова), зроби <i>курсивом</i>.</li>
+    <li>Слова, які відповідають на питання «що?» (іменники), зроби <b>жирним</b>.</li>
+    <li>Слова, які описують, як саме відбувається дія (прислівники), <u>підкресли</u>.</li>
+    <li>Видали сполучник (маленьке слово, що з'єднує частини речення) і постав замість нього крапку, щоб вийшло два окремих речення. Не забудь про велику літеру на початку другого речення!</li>
+  </ol>
+  <div class="doc" data-id="t9" data-title="Ребус зі шрифтами"></div>
+  <div class="act"><button class="chk" data-t="t9">Перевірити</button><div class="fb" id="fb-t9"></div></div>
+</section>
+</main>
+</div>
+
+<style>
+.gd{border:1px solid #dadce0;border-radius:10px;overflow:hidden;background:#f9fbfd;font-family:"Google Sans",Roboto,Arial,sans-serif}
+.gd-top{display:flex;align-items:center;gap:10px;padding:8px 12px 4px;background:#f9fbfd}
+.gd-ico{width:26px;height:34px;flex:none}
+.gd-tt{flex:1}
+.gd-name{font-size:17px;color:#1f1f1f;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gd-menu{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13.5px;color:#444746}
+.gd-share{flex:none;background:#c2e7ff;color:#001d35;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500}
+@media(max-width:560px){.gd-share{display:none}.gd-menu span:nth-child(n+5){display:none}}
+.gd-tb{display:flex;flex-wrap:wrap;align-items:center;gap:1px;margin:4px 8px 8px;padding:4px 8px;background:#edf2fa;border-radius:22px}
+.gd-tb button{border:0;background:none;height:32px;min-width:30px;border-radius:4px;display:grid;place-items:center;padding:0 3px;color:#444746}
+.gd-tb button:hover{background:#dde3ea}
+.gd-tb button.on{background:#d3e3fd}
+.gd-tb svg{width:20px;height:20px;fill:#444746}
+.gd-tb .sep{width:1px;height:20px;background:#c7c7c7;margin:0 5px}
+.gd-tb select{border:0;background:none;font:14px Roboto,Arial,sans-serif;color:#1f1f1f;height:32px;border-radius:4px;padding:0 2px;max-width:130px}
+.gd-tb select:hover{background:#dde3ea}
+.gd-tb .sz{width:38px;height:26px;border:1px solid #747775;border-radius:4px;text-align:center;font:14px Roboto,Arial,sans-serif;background:#fff}
+.cb{display:flex;flex-direction:column;align-items:center;line-height:0}
+.cb svg{width:18px;height:16px}
+.cb i{display:block;width:18px;height:4px;border-radius:1px;margin-top:1px;border:1px solid #0002}
+.gd-cv{padding:18px clamp(6px,3vw,34px) 26px;background:#f9fbfd;border-top:1px solid #e3e3e3}
+.ed{position:relative;background:#fff;min-height:170px;padding:30px clamp(14px,4vw,48px);font:11pt Arial,sans-serif;color:#000;line-height:1.4;outline:none;box-shadow:0 1px 3px #3c40434d,0 4px 8px 3px #3c404326;caret-color:#000;overflow-wrap:anywhere}
+.ed p,.ed div,.ed h1,.ed h2{margin:0 0 4px}
+.ed h1{font-size:20pt;font-weight:400}.ed h2{font-size:16pt;font-weight:400}
+.ed ul,.ed ol{margin:4px 0;padding-left:36px}
+.ed table{border-collapse:collapse;margin:6px 0}
+.ed td{border:1px solid #000;padding:5px 8px;min-width:64px;height:30px;vertical-align:top}
+.ed.empty::before{content:attr(data-ph);position:absolute;color:#9aa0a6;pointer-events:none}
+.pop{position:absolute;z-index:80;background:#fff;border-radius:8px;box-shadow:0 4px 18px #0004;padding:10px;font:13px Roboto,Arial,sans-serif;color:#1f1f1f}
+.pal{display:grid;grid-template-columns:repeat(10,20px);gap:3px}
+.pal button{width:20px;height:20px;border-radius:50%;border:1px solid #0002;padding:0}
+.pal button:hover{transform:scale(1.2)}
+.pop .nm{height:18px;margin-top:6px;font-weight:500}
+.pop .none{display:block;width:100%;margin-bottom:8px;border:1px solid #dadce0;background:#fff;border-radius:6px;padding:5px;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(8,20px);gap:3px}
+.grid span{width:20px;height:20px;border:1px solid #c7c7c7;background:#fff;cursor:pointer}
+.grid span.h{background:#c2e7ff;border-color:#1a73e8}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#0b3a66;color:#fff;padding:12px 22px;border-radius:999px;font-weight:800;z-index:90;transition:.35s;pointer-events:none;text-align:center;max-width:92vw}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.modal{position:fixed;inset:0;background:#0b3a66aa;display:none;place-items:center;z-index:95;padding:16px}
+.modal.on{display:grid}
+.modal div{background:#fff;border-radius:22px;padding:30px;max-width:460px;text-align:center;box-shadow:0 10px 40px #0006}
+.modal h2{font-size:34px;color:var(--red);margin-bottom:10px}
+.modal p{font-size:18px;font-weight:700;margin:0 0 18px}
+</style>
+<canvas id="snow"></canvas>
+<button class="fab" id="fab">Ялинка: <b id="fn">0</b>/20</button>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div><h2>Ялинку прикрашено!</h2><p>Над нею засяяла колядна зірка.<br>Христос народився! — Славімо Його!</p><button class="chk" id="mclose">Ура!</button></div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="nick" viewBox="0 0 60 70">
+    <circle cx="30" cy="25" r="22" fill="#ffd54f" opacity=".9"/>
+    <path d="M7 70 Q9 43 30 41 Q51 43 53 70Z" fill="#c62828"/>
+    <path d="M17 49 L30 70 L43 49 L38 46 L30 60 L22 46Z" fill="#fff"/>
+    <rect x="28.5" y="62" width="3" height="7" fill="#222"/><rect x="26.5" y="64" width="7" height="2.2" fill="#222"/>
+    <circle cx="30" cy="27" r="9" fill="#f5cfa8"/>
+    <circle cx="26.6" cy="26" r="1.1" fill="#5d4037"/><circle cx="33.4" cy="26" r="1.1" fill="#5d4037"/>
+    <path d="M19 28 Q18 51 30 55 Q42 51 41 28 Q36 35 30 33 Q24 35 19 28Z" fill="#fff" stroke="#d8d8d8" stroke-width=".8"/>
+    <path d="M19 21 Q19 7 30 2 Q41 7 41 21Z" fill="#d4a017" stroke="#a67c00"/>
+    <rect x="29" y="7" width="2" height="10" fill="#c62828"/><rect x="26" y="10" width="8" height="2" fill="#c62828"/>
+  </symbol>
+</svg>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const hex2rgb=h=>{const n=parseInt(h.slice(1),16);return `rgb(${n>>16&255}, ${n>>8&255}, ${n&255})`};
+const norm=s=>(s||'').replace(/[\u200B\uFEFF]/g,'').replace(/\u00A0/g,' ').replace(/\s+/g,' ').trim();
+const clean=s=>norm(s).toLowerCase().replace(/[’ʼ`]/g,"'").replace(/[.,;:!]+$/,'').trim();
+
+/* ---------- palette (as in Google Docs) ---------- */
+const PAL=[
+['#000000','#434343','#666666','#999999','#b7b7b7','#cccccc','#d9d9d9','#efefef','#f3f3f3','#ffffff'],
+['#980000','#ff0000','#ff9900','#ffff00','#00ff00','#00ffff','#4a86e8','#0000ff','#9900ff','#ff00ff'],
+['#e6b8af','#f4cccc','#fce5cd','#fff2cc','#d9ead3','#d0e0e3','#c9daf8','#cfe2f3','#d9d2e9','#ead1dc'],
+['#dd7e6b','#ea9999','#f9cb9c','#ffe599','#b6d7a8','#a2c4c9','#a4c2f4','#9fc5e8','#b4a7d6','#d5a6bd'],
+['#cc4125','#e06666','#f6b26b','#ffd966','#93c47d','#76a5af','#6d9eeb','#6fa8dc','#8e7cc3','#c27ba0'],
+['#a61c00','#cc0000','#e69138','#f1c232','#6aa84f','#45818e','#3c78d8','#3d85c6','#674ea7','#a64d79'],
+['#85200c','#990000','#b45f06','#bf9000','#38761d','#134f5c','#1155cc','#0b5394','#351c75','#741b47'],
+['#5b0f00','#660000','#783f04','#7f6000','#274e13','#0c343d','#1c4587','#073763','#20124d','#4c1130']];
+const GR=['чорний','темно-сірий 4','темно-сірий 3','темно-сірий 2','темно-сірий 1','сірий','світло-сірий 1','світло-сірий 2','світло-сірий 3','білий'];
+const BN=['червоно-коричневий','червоний','помаранчевий','жовтий','зелений','бірюзовий','волошковий','синій','фіолетовий','пурпуровий'];
+const SUF=['','',' (світлий 3)',' (світлий 2)',' (світлий 1)',' (темний 1)',' (темний 2)',' (темний 3)'];
+const cname=(r,c)=>r===0?GR[c]:BN[c]+SUF[r];
+
+/* ---------- icons ---------- */
+const I={
+undo:'M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z',
+redo:'M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z',
+print:'M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z',
+bold:'M15.6 10.79c.97-.67 1.65-1.77 1.65-2.79 0-2.26-1.75-4-4-4H7v14h7.04c2.09 0 3.71-1.7 3.71-3.79 0-1.52-.86-2.82-2.15-3.42zM10 6.5h3c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-3v-3zm3.5 9H10v-3h3.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5z',
+italic:'M10 4v3h2.21l-3.42 8H6v3h8v-3h-2.21l3.42-8H18V4z',
+underline:'M12 17c3.31 0 6-2.69 6-6V3h-2.5v8c0 1.93-1.57 3.5-3.5 3.5S8.5 12.93 8.5 11V3H6v8c0 3.31 2.69 6 6 6zm-7 2v2h14v-2H5z',
+fore:'M11 3L5.5 17h2.25l1.12-3h6.25l1.12 3h2.25L13 3h-2zm-1.38 9L12 5.67 14.38 12H9.62z',
+hili:'M18.5 1.15c-.53 0-1.04.19-1.43.58l-5.81 5.82 5.65 5.65 5.82-5.81c.77-.78.77-2.04 0-2.83l-2.84-2.83c-.39-.39-.89-.58-1.39-.58zM10.3 8.5l-5.96 5.96c-.78.78-.78 2.04.02 2.85C3.14 18.54 1.9 19.77.67 21h5.66l.86-.86c.78.76 2.03.75 2.81-.02l5.95-5.96L10.3 8.5z',
+table:'M20 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 2v3H5V5h15zm-5 14h-5v-9h5v9zM5 10h3v9H5v-9zm12 9v-9h3v9h-3z',
+fill:'M16.56 8.94L7.62 0 6.21 1.41l2.38 2.38-5.15 5.15c-.59.59-.59 1.54 0 2.12l5.5 5.5c.29.29.68.44 1.06.44s.77-.15 1.06-.44l5.5-5.5c.59-.58.59-1.53 0-2.12zM5.21 10L10 5.21 14.79 10H5.21zM19 11.5s-2 2.17-2 3.5c0 1.1.9 2 2 2s2-.9 2-2c0-1.33-2-3.5-2-3.5z',
+left:'M15 15H3v2h12v-2zm0-8H3v2h12V7zM3 13h18v-2H3v2zm0 8h18v-2H3v2zM3 3v2h18V3H3z',
+center:'M7 15v2h10v-2H7zm-4 6h18v-2H3v2zm0-8h18v-2H3v2zm4-6v2h10V7H7zM3 3v2h18V3H3z',
+right:'M3 21h18v-2H3v2zm6-4h12v-2H9v2zm-6-4h18v-2H3v2zm6-4h12V7H9v2zM3 3v2h18V3H3z',
+justify:'M3 21h18v-2H3v2zm0-4h18v-2H3v2zm0-4h18v-2H3v2zm0-4h18V7H3v2zm0-6v2h18V3H3z',
+ol:'M2 17h2v.5H3v1h1v.5H2v1h3v-4H2v1zm1-9h1V4H2v1h1v3zm-1 3h1.8L2 13.1v.9h3v-1H3.2L5 10.9V10H2v1zm5-6v2h14V5H7zm0 14h14v-2H7v2zm0-6h14v-2H7v2z',
+ul:'M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z',
+outdent:'M11 17h10v-2H11v2zm-8-5l4 4V8l-4 4zm0 9h18v-2H3v2zM3 3v2h18V3H3zm8 6h10V7H11v2zm0 4h10v-2H11v2z',
+indent:'M3 21h18v-2H3v2zM3 8v8l4-4-4-4zm8 9h10v-2H11v2zM3 3v2h18V3H3zm8 6h10V7H11v2zm0 4h10v-2H11v2z',
+clear:'M3.27 5L2 6.27l6.97 6.97L6.5 19h3l1.57-3.66L16.73 21 18 19.73 3.55 5.27 3.27 5zM6 5v.18L8.82 8h2.4l-.72 1.68 2.1 2.1L14.21 8H20V5H6z'};
+const ic=k=>`<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
+const B=(c,t,k)=>`<button type="button" data-c="${c}" title="${t}" aria-label="${t}">${ic(k||c)}</button>`;
+const CB=(c,t,k,col)=>`<button type="button" data-c="${c}" title="${t}" aria-label="${t}"><span class="cb">${ic(k)}<i style="background:${col}"></i></span></button>`;
+const SEP='<span class="sep"></span>';
+const FONTS=['Arial','Comic Sans MS','Georgia','Times New Roman','Verdana','Courier New','Trebuchet MS'];
+const DOCICO='<svg class="gd-ico" viewBox="0 0 26 34"><path d="M3 0h14l9 9v22a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z" fill="#4285f4"/><path d="M17 0l9 9h-6a3 3 0 0 1-3-3z" fill="#a1c2fa"/><rect x="6" y="15" width="14" height="2" fill="#fff"/><rect x="6" y="19" width="14" height="2" fill="#fff"/><rect x="6" y="23" width="14" height="2" fill="#fff"/><rect x="6" y="27" width="9" height="2" fill="#fff"/></svg>';
+const MENU=['Файл','Змінити','Переглянути','Вставити','Формат','Інструменти','Розширення','Довідка'];
+
+function tbHTML(tbl){
+ return B('undo','Скасувати')+B('redo','Повторити')+B('print','Друк')+SEP+
+ `<select data-c="zoom" title="Масштаб"><option>100%</option><option>90%</option><option>125%</option></select>`+SEP+
+ `<select data-c="style" title="Стилі"><option value="p">Звичайний текст</option><option value="h1">Заголовок 1</option><option value="h2">Заголовок 2</option></select>`+SEP+
+ `<select data-c="font" title="Шрифт">${FONTS.map(f=>`<option style="font-family:'${f}'">${f}</option>`).join('')}</select>`+SEP+
+ `<button type="button" data-c="minus" title="Зменшити розмір шрифту" aria-label="Зменшити розмір">−</button><input class="sz" value="11" inputmode="numeric" title="Розмір шрифту" aria-label="Розмір шрифту"><button type="button" data-c="plus" title="Збільшити розмір шрифту" aria-label="Збільшити розмір">+</button>`+SEP+
+ B('bold','Жирний (Ctrl+B)')+B('italic','Курсив (Ctrl+I)')+B('underline','Підкреслений (Ctrl+U)')+CB('fore','Колір тексту','fore','#000000')+CB('hili','Колір виділення','hili','#ffff00')+
+ (tbl?SEP+B('table','Вставити таблицю')+CB('fill','Колір заливки клітинки','fill','#cfe2f3'):'')+SEP+
+ B('left','Вирівняти за лівим краєм')+B('center','Вирівняти по центру')+B('right','Вирівняти за правим краєм')+B('justify','Вирівняти за шириною')+SEP+
+ B('ol','Нумерований список')+B('ul','Маркований список')+B('outdent','Зменшити відступ')+B('indent','Збільшити відступ')+SEP+B('clear','Очистити форматування');
+}
+
+const INIT={
+ t5b:['Добрий вечір тобі, пане господарю!','Радуйся!','Ой радуйся, земле!','Син Божий народився!'].map(l=>`<p>${l}</p>`).join(''),
+ t7:'<p>Київ -столиця України .Це велике та красиве місто ,розташоване на річці Дніпро. У Києві є багато парків ,музеїв та театрів.</p>',
+ t9:'<p>Сонце світить яскраво, а сніг швидко тане.</p>'};
+const EDS={};
+
+/* ---------- popover ---------- */
+let pop=null;
+function closePop(){if(pop){pop.remove();pop=null}}
+document.addEventListener('mousedown',e=>{if(pop&&!pop.contains(e.target)&&!e.target.closest('[data-c]'))closePop()});
+function openPop(btn,html){
+ closePop();pop=document.createElement('div');pop.className='pop';pop.innerHTML=html;document.body.appendChild(pop);
+ pop.addEventListener('mousedown',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
+ const r=btn.getBoundingClientRect();let x=r.left+scrollX;const w=pop.offsetWidth;if(x+w>scrollX+innerWidth-8)x=scrollX+innerWidth-w-8;
+ pop.style.left=Math.max(8,x)+'px';pop.style.top=(r.bottom+scrollY+4)+'px';return pop;
+}
+function palette(btn,noneLabel,cb){
+ const p=openPop(btn,(noneLabel?`<button type="button" class="none" data-v="none">${noneLabel}</button>`:'')+
+  `<div class="pal">${PAL.map((row,r)=>row.map((c,ci)=>`<button type="button" data-v="${c}" data-n="${cname(r,ci)}" title="${cname(r,ci)}" aria-label="${cname(r,ci)}" style="background:${c}"></button>`).join('')).join('')}</div><div class="nm"></div>`);
+ const nm=p.querySelector('.nm');
+ p.addEventListener('mouseover',e=>{const b=e.target.closest('[data-n]');nm.textContent=b?b.dataset.n:''});
+ p.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;closePop();cb(v)});
+}
+
+/* ---------- editor commands ---------- */
+function restore(ed){ed.focus({preventScroll:true});if(ed._r){const s=getSelection();s.removeAllRanges();s.addRange(ed._r)}}
+function ex(ed,c,v){restore(ed);document.execCommand('styleWithCSS',false,true);document.execCommand(c,false,v??null);after(ed)}
+function after(ed){const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))ed._r=s.getRangeAt(0).cloneRange();ed.dispatchEvent(new Event('input',{bubbles:true}))}
+function setSize(ed,pt){
+ pt=Math.max(6,Math.min(96,Math.round(pt)||11));restore(ed);
+ const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0);
+ if(r.collapsed){const sp=document.createElement('span');sp.style.fontSize=pt+'pt';sp.textContent='\u200B';r.insertNode(sp);const nr=document.createRange();nr.setStart(sp.firstChild,1);nr.collapse(true);s.removeAllRanges();s.addRange(nr);}
+ else{
+  document.execCommand('styleWithCSS',false,false);document.execCommand('fontSize',false,'7');
+  const made=[];
+  ed.querySelectorAll('font[size="7"]').forEach(f=>{const sp=document.createElement('span');sp.style.fontSize=pt+'pt';while(f.firstChild)sp.appendChild(f.firstChild);f.replaceWith(sp);made.push(sp)});
+  ed.querySelectorAll('span').forEach(sp=>{if(sp.style.fontSize==='xxx-large'){sp.style.fontSize=pt+'pt';made.push(sp)}});
+  made.forEach(sp=>{sp.querySelectorAll('[style*="font-size"]').forEach(x=>x.style.fontSize='');sp.querySelectorAll('font[size]').forEach(x=>x.removeAttribute('size'))});
+  if(made.length){const nr=document.createRange();nr.setStartBefore(made[0]);nr.setEndAfter(made[made.length-1]);s.removeAllRanges();s.addRange(nr)}
+ }
+ after(ed);
+}
+function cellsIn(ed){
+ const r=ed._r;if(!r)return[];
+ let cs=[...ed.querySelectorAll('td')].filter(td=>r.intersectsNode(td));
+ if(!cs.length){const n=r.startContainer;const el=n.nodeType===1?n:n.parentElement;const td=el&&el.closest('td');if(td&&ed.contains(td))cs=[td]}
+ return cs;
+}
+function insTable(ed,rows,cols){
+ restore(ed);
+ const h='<table><tbody>'+Array.from({length:rows},()=>'<tr>'+'<td><br></td>'.repeat(cols)+'</tr>').join('')+'</tbody></table><p><br></p>';
+ document.execCommand('insertHTML',false,h);after(ed);
+}
+
+function makeDoc(host){
+ const id=host.dataset.id,tbl=!!host.dataset.table;
+ host.innerHTML=`<div class="gd"><div class="gd-top">${DOCICO}<div class="gd-tt"><div class="gd-name">${host.dataset.title}</div><div class="gd-menu">${MENU.map(m=>`<span>${m}</span>`).join('')}</div></div><div class="gd-share">Поділитися</div></div><div class="gd-tb">${tbHTML(tbl)}</div><div class="gd-cv"><div class="ed" contenteditable="true" spellcheck="false" data-ph="${host.dataset.ph||'Почни набирати тут…'}" id="ed-${id}" role="textbox" aria-multiline="true" aria-label="Документ: ${host.dataset.title}"></div></div></div>`;
+ const ed=host.querySelector('.ed'),tb=host.querySelector('.gd-tb'),sz=tb.querySelector('.sz');
+ ed.innerHTML=INIT[id]||'<p><br></p>';EDS[id]=ed;
+ const ph=()=>ed.classList.toggle('empty',!norm(ed.innerText)&&!ed.querySelector('table,li'));ph();
+ ed.addEventListener('input',ph);
+ const keep=()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode)){ed._r=s.getRangeAt(0).cloneRange();ed._sync&&ed._sync()}};
+ ['keyup','mouseup','touchend'].forEach(ev=>ed.addEventListener(ev,keep));
+ ed.addEventListener('focus',()=>{try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}});
+ ed.addEventListener('paste',e=>{e.preventDefault();toast('Копіювати не можна — набери текст самостійно!')});
+ ed.addEventListener('drop',e=>e.preventDefault());
+ ed._sync=()=>{
+  const r=ed._r;if(!r)return;const n=r.startContainer;const el=n.nodeType===1?n:n.parentElement;if(!el)return;
+  const cs=getComputedStyle(el);if(document.activeElement!==sz)sz.value=Math.round(parseFloat(cs.fontSize)*.75);
+  const f=cs.fontFamily.split(',')[0].replace(/["']/g,'').trim();const fs=tb.querySelector('[data-c="font"]');if(FONTS.includes(f))fs.value=f;
+  ['bold','italic','underline'].forEach(c=>{let on=false;try{on=document.queryCommandState(c)}catch(e){}tb.querySelector(`[data-c="${c}"]`).classList.toggle('on',on)});
+ };
+ tb.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+ tb.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-c]');if(!b)return;const c=b.dataset.c;
+  const map={undo:'undo',redo:'redo',bold:'bold',italic:'italic',underline:'underline',left:'justifyLeft',center:'justifyCenter',right:'justifyRight',justify:'justifyFull',ol:'insertOrderedList',ul:'insertUnorderedList',indent:'indent',outdent:'outdent',clear:'removeFormat'};
+  if(map[c]){ex(ed,map[c]);ed._sync();return}
+  if(c==='print'){toast('Друк у цьому завданні не потрібен 🙂');return}
+  if(c==='minus'||c==='plus'){const v=Math.max(6,(parseInt(sz.value)||11)+(c==='plus'?1:-1));sz.value=v;setSize(ed,v);return}
+  if(c==='fore')palette(b,'',v=>{b.querySelector('i').style.background=v;ex(ed,'foreColor',v)});
+  if(c==='hili')palette(b,'Без виділення',v=>{if(v!=='none')b.querySelector('i').style.background=v;ex(ed,'hiliteColor',v==='none'?'transparent':v)});
+  if(c==='fill')palette(b,'Без заливки',v=>{const cs=cellsIn(ed);if(!cs.length){toast('Спочатку постав курсор у клітинку таблиці');return}if(v!=='none')b.querySelector('i').style.background=v;cs.forEach(td=>td.style.backgroundColor=v==='none'?'':v);restore(ed);after(ed)});
+  if(c==='table'){
+   const p=openPop(b,`<div style="margin-bottom:6px;font-weight:500">Розмір таблиці: <span class="tl">1 × 1</span></div><div class="grid">${Array.from({length:64},(_,i)=>`<span data-r="${(i/8|0)+1}" data-c2="${i%8+1}"></span>`).join('')}</div>`);
+   const tl=p.querySelector('.tl'),cells=[...p.querySelectorAll('.grid span')];
+   p.addEventListener('mouseover',e=>{const s=e.target.closest('[data-r]');if(!s)return;const R=+s.dataset.r,C=+s.dataset.c2;tl.textContent=`${R} × ${C}`;cells.forEach(x=>x.classList.toggle('h',+x.dataset.r<=R&&+x.dataset.c2<=C))});
+   p.addEventListener('click',e=>{const s=e.target.closest('[data-r]');if(!s)return;closePop();insTable(ed,+s.dataset.r,+s.dataset.c2)});
+  }
+ });
+ const applySz=()=>{if(!sz._d)return;sz._d=false;setSize(ed,parseInt(sz.value))};
+ sz.addEventListener('input',()=>sz._d=true);
+ sz.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applySz()}});
+ tb.addEventListener('change',e=>{
+  const t=e.target;if(t.classList.contains('sz')){applySz();return}
+  const c=t.dataset.c;if(c==='font')ex(ed,'fontName',t.value);if(c==='style')ex(ed,'formatBlock',`<${t.value}>`);
+ });
+}
+document.addEventListener('selectionchange',()=>{
+ const s=getSelection();if(!s.rangeCount)return;
+ for(const ed of Object.values(EDS))if(ed.contains(s.anchorNode)&&document.activeElement===ed){ed._r=s.getRangeAt(0).cloneRange();ed._sync&&ed._sync();break}
+});
+document.addEventListener('copy',e=>{const s=getSelection();if(s.anchorNode&&s.anchorNode.parentElement&&s.anchorNode.parentElement.closest('.sample,.detx,.words')){e.preventDefault();toast('Текст зі зразка копіювати не можна!')}});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.sample,.detx'))e.preventDefault()});
+
+/* ---------- reading styles ---------- */
+function under(el,root){for(let e=el;e;e=e.parentElement){if(getComputedStyle(e).textDecorationLine.includes('underline'))return true;if(e===root)break}return false}
+function bgOf(el,root){for(let e=el;e&&e!==root;e=e.parentElement){if(/^(TD|TR|TABLE|TBODY|LI|UL|OL|P|DIV|H1|H2)$/.test(e.tagName))return'none';const b=getComputedStyle(e).backgroundColor;if(b&&b!=='transparent'&&b!=='rgba(0, 0, 0, 0)')return b}return'none'}
+function chars(root){
+ const out=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const el=n.parentElement,cs=getComputedStyle(el);
+  const st={color:cs.color,size:parseFloat(cs.fontSize),bold:(parseInt(cs.fontWeight)||400)>=600,italic:cs.fontStyle==='italic',u:under(el,root),bg:bgOf(el,root)};
+  for(const ch of n.data)if(ch!=='\u200B'&&ch!=='\uFEFF')out.push({ch,...st});}
+ return out;
+}
+
+/* ---------- tasks data ---------- */
+const SQ=[[2,7,6],[9,5,1],[4,3,8]];
+const kind=(r,c)=>r===1&&c===1?'m':(r+c)%2===0?'k':'e';
+const SQS={k:{bg:'#fff2cc',fg:'#ff0000',font:'Comic Sans MS'},e:{bg:'#cfe2f3',fg:'#0000ff',font:'Georgia'},m:{bg:'#f4cccc',fg:'#9900ff',font:'Arial',b:1}};
+$('sqs').innerHTML=SQ.map((row,r)=>'<tr>'+row.map((v,c)=>{const s=SQS[kind(r,c)];return `<td style="background:${s.bg};color:${s.fg};font-family:'${s.font}';${s.b?'font-weight:bold':''}">${v}</td>`}).join('')+'</tr>').join('');
+const CAROL=['Добрий вечір тобі, пане господарю!','Радуйся!','Ой радуйся, земле!','Син Божий народився!'];
+const AL=['center','left','right','justify'],ALN={center:'по центру',left:'за лівим краєм',right:'за правим краєм',justify:'за шириною'};
+$('als').innerHTML=CAROL.map((l,i)=>`<tr><td style="text-align:${AL[i]};${AL[i]==='justify'?'text-align-last:justify':''}">${l}</td><td style="width:140px;white-space:nowrap;font:13px Nunito,sans-serif;color:#5f6368"><svg class="ic" viewBox="0 0 24 24"><path d="${I[AL[i]]}"/></svg> ${ALN[AL[i]]}</td></tr>`).join('');
+
+const L=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="5" rx="2" fill="#b3c0cf"/>`;
+const IMG=(x,y,w,h,op=1)=>`<g opacity="${op}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#e3f2fd" stroke="#90caf9"/><use href="#nick" x="${x}" y="${y}" width="${w}" height="${h}"/></g>`;
+const PG=s=>`<svg viewBox="0 0 120 150"><rect x="4" y="4" width="112" height="142" rx="4" fill="#fff" stroke="#c8d1dc"/>${s}</svg>`;
+const full=ys=>ys.map(y=>L(14,y,92)).join('');
+const WR={
+ inl:PG(full([16,26])+L(14,72,22)+IMG(39,40,34,38)+L(76,72,30)+full([88,98,108,118,128])),
+ wrap:PG(full([16,26])+IMG(14,38,40,46)+[40,50,60,70,80].map(y=>L(60,y,46)).join('')+full([94,104,114,124])),
+ brk:PG(full([16,26,36])+IMG(43,46,34,40)+full([96,106,116,126])),
+ beh:PG(IMG(28,36,64,72,.5)+full([16,26,36,46,56,66,76,86,96,106,116,126])),
+ fr:PG(full([16,26,36,46,56,66,76,86,96,106,116,126])+IMG(28,38,64,70))};
+const WOPT={inl:'В рядку з текстом',wrap:'Обтікання текстом',brk:'Розрив тексту',beh:'За текстом',fr:'Перед текстом'};
+const PO={
+ por:`<svg viewBox="0 0 120 150"><rect x="25" y="8" width="70" height="134" rx="3" fill="#fff" stroke="#8aa0b6" stroke-width="2"/>${[22,32,42,52,62,72,82,92].map(y=>L(33,y,54)).join('')}</svg>`,
+ lan:`<svg viewBox="0 0 120 150"><rect x="5" y="36" width="110" height="78" rx="3" fill="#fff" stroke="#8aa0b6" stroke-width="2"/>${[48,58,68,78,88].map(y=>L(15,y,90)).join('')}</svg>`,
+ hdr:`<svg viewBox="0 0 120 150"><rect x="25" y="8" width="70" height="134" rx="3" fill="#fff" stroke="#8aa0b6" stroke-width="2"/><rect x="27" y="10" width="66" height="20" fill="#fff3bf"/><text x="60" y="23" font-size="8" text-anchor="middle" fill="#7a5b00" font-family="Arial">Школа №1</text><line x1="27" y1="31" x2="93" y2="31" stroke="#1a73e8" stroke-dasharray="3 2"/>${[42,52,62,72,82,92,102].map(y=>L(33,y,54)).join('')}</svg>`,
+ ftr:`<svg viewBox="0 0 120 150"><rect x="25" y="8" width="70" height="134" rx="3" fill="#fff" stroke="#8aa0b6" stroke-width="2"/>${[20,30,40,50,60,70,80,90].map(y=>L(33,y,54)).join('')}<line x1="27" y1="119" x2="93" y2="119" stroke="#1a73e8" stroke-dasharray="3 2"/><rect x="27" y="120" width="66" height="20" fill="#fff3bf"/><text x="60" y="134" font-size="9" text-anchor="middle" fill="#7a5b00" font-family="Arial">— 1 —</text></svg>`};
+const POPT={por:'Книжкова орієнтація',lan:'Альбомна орієнтація',hdr:'Верхній колонтитул',ftr:'Нижній колонтитул'};
+function makeMatch(id,order,pics,opts){
+ const keys=Object.keys(opts);
+ $('m-'+id).innerHTML=order.map((k,i)=>`<div class="mc" data-a="${k}"><span class="ltr">${String.fromCharCode(1040+[0,1,2,3,4][i]).replace('Б','Б')}</span>${pics[k]}<select class="m" id="${id}-m${i}" aria-label="Малюнок ${i+1}"><option value="">— обери —</option>${keys.map(o=>`<option value="${o}">${opts[o]}</option>`).join('')}</select></div>`).join('');
+}
+makeMatch('t5a',['wrap','fr','inl','beh','brk'],WR,WOPT);
+makeMatch('t6',['ftr','por','hdr','lan'],PO,POPT);
+function checkMatch(id){
+ const cs=[...$('m-'+id).querySelectorAll('.mc')];let ok=0;
+ cs.forEach(c=>{const v=c.querySelector('select').value;const g=v===c.dataset.a;c.classList.toggle('ok',g);c.classList.toggle('bad',!g&&!!v);if(g)ok++});
+ if(cs.some(c=>!c.querySelector('select').value))return'Обери відповідь під кожним малюнком.';
+ return ok===cs.length?'':`Правильно ${ok} з ${cs.length}. Червоні рамки — подумай ще!`;
+}
+
+/* ---------- checks ---------- */
+const CHECK={
+ t1(){const ed=EDS.t1,t=norm(ed.innerText);
+  if(t!=='Вітаю з Різдвом!')return'Перевір текст: потрібно набрати «Вітаю з Різдвом!» — з великих літер, зі знаком оклику, без зайвих символів.';
+  const cs=chars(ed).filter(c=>c.ch.trim());
+  if(!cs.every(c=>Math.round(c.size)===32))return'Розмір шрифту має бути 24. Виділи текст і зміни розмір.';
+  if(!cs.every(c=>c.color===hex2rgb('#cc0000')))return'Колір тексту має бути «червоний (темний 1)» — він у палітрі під кнопкою «Колір тексту».';
+  if(!cs.every(c=>c.bg===hex2rgb('#ffff00')))return'Додай жовте виділення кнопкою «Колір виділення» (маркер).';
+  if(!cs.every(c=>c.u))return'Не забудь підкреслити текст.';
+  return'';},
+ t2(){return listCheck(EDS.t2,'ul',['Мир','Злагода','Родинне єднання','Тепло','Надія','Любов','Милосердя','Традиції'])},
+ t3(){return listCheck(EDS.t3,'ol',['Прочитати 20 книг','Поїхати у подорож','Вчитися краще','Допомагати батькам','Займатися спортом'])},
+ t4(){const ed=EDS.t4,tb=ed.querySelector('table');
+  if(!tb)return'Встав таблицю кнопкою «Вставити таблицю» і вибери розмір 3 × 3.';
+  const rows=[...tb.rows];if(rows.length!==3||rows.some(r=>r.cells.length!==3))return'Таблиця має бути 3 рядки × 3 стовпці.';
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){const td=rows[r].cells[c],v=SQ[r][c],s=SQS[kind(r,c)];
+   if(norm(td.innerText)!==String(v))return`У клітинці (рядок ${r+1}, стовпець ${c+1}) має бути число ${v}.`;}
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){const td=rows[r].cells[c],v=SQ[r][c],s=SQS[kind(r,c)];
+   if(getComputedStyle(td).backgroundColor!==hex2rgb(s.bg))return`Перевір заливку клітинки з числом ${v}.`;
+   const ds=chars(td).filter(x=>/\d/.test(x.ch));
+   if(!ds.every(x=>x.color===hex2rgb(s.fg)))return`Перевір колір числа ${v}.`;
+   if(s.b&&!ds.every(x=>x.bold))return'Число 5 у центрі має бути жирним.';}
+  return'';},
+ t5a(){return checkMatch('t5a')},
+ t5b(){const ed=EDS.t5b,bl=[...ed.querySelectorAll('p,div,h1,h2,li')];
+  for(let i=0;i<4;i++){const b=bl.find(x=>clean(x.innerText)===clean(CAROL[i]));
+   if(!b)return`Не змінюй слова колядки: рядок «${CAROL[i]}» має бути окремим рядком.`;
+   let a=getComputedStyle(b).textAlign;if(a==='start'||a==='-webkit-left')a='left';if(a==='end')a='right';
+   if(a!==AL[i])return`Рядок «${CAROL[i]}» треба вирівняти ${ALN[AL[i]]}.`;}
+  return'';},
+ t6(){return checkMatch('t6')},
+ t7(){const ed=EDS.t7;let t=norm(ed.innerText).replace(/[–—]/g,'-');
+  const want='Київ - столиця України. Це велике та красиве місто, розташоване на річці Дніпро. У Києві є багато парків, музеїв та театрів.';
+  if(t!==want){const h=[];
+   if(/\s[,.]/.test(t))h.push('прибери пробіл ПЕРЕД комою чи крапкою');
+   if(/[,.](?=\S)/.test(t.slice(0,-1)))h.push('постав пробіл ПІСЛЯ коми чи крапки');
+   if(/\S-|-\S/.test(t))h.push('тире відокреми пробілами з обох боків');
+   return h.length?'Ще є помилки: '+h.join('; ')+'.':'Не змінюй слова тексту — виправляй тільки пробіли.';}
+  const cs=chars(ed),i=cs.findIndex(c=>c.ch.trim()),w=cs.slice(i,i+4),base=cs.slice(i+4).find(c=>/\p{L}/u.test(c.ch));
+  if(!w.every(c=>c.bold||c.color!=='rgb(0, 0, 0)'||c.bg!=='none'))return'Пробіли виправлено! Тепер виділи слово «Київ» як заголовок — жирним шрифтом або кольором.';
+  if(base&&!w.every(c=>Math.abs(c.size-base.size)<.6))return'Розмір шрифту слова «Київ» змінювати не можна — поверни розмір 11.';
+  return'';},
+ t8a(){const r=+$('q-rows').value,c=+$('q-cols').value;
+  if(!r||!c)return'Впиши кількість рядків і стовпців.';
+  if(r===5&&c===2)return'';
+  if(r===2&&c===5)return'Майже! Але кожна категорія — це стовпець. Скільки тоді рядків і стовпців?';
+  return'Подумай: 2 категорії, у кожній по 4 слова, і ще один рядок для заголовків.';},
+ t8b(){const ed=EDS.t8,tb=ed.querySelector('table');
+  if(!tb)return'Встав таблицю кнопкою «Вставити таблицю».';
+  const rows=[...tb.rows];if(rows.length!==5||rows.some(r=>r.cells.length!==2))return'Таблиця має бути 5 рядків × 2 стовпці.';
+  const h=[0,1].map(c=>clean(rows[0].cells[c].innerText)),si=h.indexOf('шкільне приладдя'),ti=h.indexOf('домашні тварини');
+  if(si<0||ti<0)return'У першому рядку мають бути заголовки «Шкільне приладдя» та «Домашні тварини».';
+  const col=k=>rows.slice(1).map(r=>clean(r.cells[k].innerText)).sort().join('|');
+  if(col(si)!==['стіл','олівець','зошит','гумка'].sort().join('|'))return'Перевір стовпець «Шкільне приладдя»: Стіл, Олівець, Зошит, Гумка.';
+  if(col(ti)!==['кіт','собака','папуга',"хом'як"].sort().join('|'))return'Перевір стовпець «Домашні тварини»: у ньому мають бути 4 тварини.';
+  return'';},
+ t9(){const ed=EDS.t9,t=norm(ed.innerText);
+  if(t!=='Сонце світить яскраво. Сніг швидко тане.'){
+   if(/\sа\s/i.test(t))return'Видали сполучник «а».';
+   if(/яскраво,/.test(t))return'Заміни кому після слова «яскраво» на крапку.';
+   if(/\.\s*сніг/.test(t))return'Друге речення треба почати з великої літери: «Сніг».';
+   return'Має вийти: «Сонце світить яскраво. Сніг швидко тане.» Перевір текст.';}
+  const cs=chars(ed),ws=[];let cur=null;
+  for(const c of cs){if(/\p{L}/u.test(c.ch)){if(!cur){cur={w:'',cs:[]};ws.push(cur)}cur.w+=c.ch;cur.cs.push(c)}else cur=null}
+  const E=[['b','жирним'],['i','курсивом'],['u','підкресленим'],['b','жирним'],['u','підкресленим'],['i','курсивом']];
+  for(let k=0;k<6;k++){const[f,d]=E[k],w=ws[k];
+   const ok=w.cs.every(c=>c.bold===(f==='b')&&c.italic===(f==='i')&&c.u===(f==='u'));
+   if(!ok)return`Слово «${w.w}» має бути тільки ${d}. Подумай, яка це частина мови.`;}
+  return'';}
+};
+function listCheck(ed,tag,items){
+ if(!ed.querySelector(tag))return ed.querySelector(tag==='ul'?'ol':'ul')?`Потрібен ${tag==='ul'?'маркований':'нумерований'} список, а в тебе ${tag==='ul'?'нумерований':'маркований'}.`:`Створи ${tag==='ul'?'маркований':'нумерований'} список кнопкою на панелі інструментів.`;
+ const lis=[...ed.querySelectorAll(tag+' li')].map(li=>clean(li.innerText));
+ const miss=items.filter(i=>!lis.includes(clean(i)));
+ return miss.length?'Не вистачає пунктів: '+miss.join(', ')+'.':'';
+}
+
+/* ---------- tree & ornaments ---------- */
+const AW={t1:['bow'],t2:['ball','mandarin'],t3:['bell','ball'],t4:['mandarin','bow','bell'],t5a:['bow','mandarin'],t5b:['ball','ball'],t6:['ball','ball'],t7:['bell','mandarin'],t8a:['bow'],t8b:['ball'],t9:['mandarin','bell']};
+const ORDER=['t1','t2','t3','t4','t5a','t5b','t6','t7','t8a','t8b','t9'];
+const SLOTS=[[200,110],[165,158],[240,152],[125,252],[200,232],[276,250],[160,305],[245,308],[200,285],[96,368],[158,352],[230,360],[302,366],[200,405],[130,425],[268,422],[74,468],[150,468],[222,466],[300,470]];
+const FILL=[5,10,15,1,12,8,17,3,19,7,14,0,11,16,2,9,18,6,13,4];
+const BC=['#d62828','#1d4ed8','#9333ea','#e0a100','#aab4c0','#e11d74'];
+const svgNS='http://www.w3.org/2000/svg';
+{const d=document.querySelector('#tree defs');d.insertAdjacentHTML('beforeend',BC.map((c,i)=>`<radialGradient id="gB${i}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="1"/></radialGradient>`).join(''))}
+let ballN=0;
+const ORN={
+ ball:()=>{const i=ballN++%BC.length;return`<line x1="0" y1="-26" x2="0" y2="-16" stroke="#8a6d1d" stroke-width="1.2"/><rect x="-3.5" y="-18" width="7" height="5" rx="1" fill="#d4af37"/><circle r="13" fill="url(#gB${i})"/><circle r="13" fill="none" stroke="#0002"/><path d="M-12 2 Q0 7 12 2" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" fill="none"/>`},
+ mandarin:()=>`<line x1="0" y1="-26" x2="0" y2="-12" stroke="#5d4037" stroke-width="1.4"/><circle r="12" fill="url(#gM)"/><circle cx="4" cy="3" r=".9" fill="#c25100"/><circle cx="-3" cy="5" r=".9" fill="#c25100"/><circle cx="5" cy="-4" r=".9" fill="#c25100"/><path d="M0 -12 q7 -8 13 -3 q-6 6 -13 3z" fill="#2e7d32"/><path d="M0 -12 q-6 -7 -11 -2 q5 4 11 2z" fill="#43a047"/>`,
+ bow:()=>`<path d="M0 -6 C-6 -20 -24 -18 -19 -4 C-16 4 -6 0 0 -6z" fill="#c1121f"/><path d="M0 -6 C6 -20 24 -18 19 -4 C16 4 6 0 0 -6z" fill="#c1121f"/><path d="M-2 -4 L-10 15 L-5 12 L-2 16 L1 -4z" fill="#a4161a"/><path d="M2 -4 L10 15 L5 12 L2 16 L-1 -4z" fill="#a4161a"/><rect x="-4.5" y="-11" width="9" height="9" rx="2.5" fill="#e5383b"/><path d="M-14 -12 q5 -3 9 2" stroke="#ff8a8a" stroke-width="1.5" fill="none"/>`,
+ bell:()=>`<line x1="0" y1="-28" x2="0" y2="-18" stroke="#8a6d1d" stroke-width="1.2"/><path d="M-6 -20 q6 -7 12 0" fill="none" stroke="#c1121f" stroke-width="3"/><path d="M0 -18 C-8 -18 -10 -9 -10 -1 C-10 4 -13 6 -14 9 L14 9 C13 6 10 4 10 -1 C10 -9 8 -18 0 -18z" fill="url(#gL)" stroke="#9a7300" stroke-width=".8"/><circle cy="11.5" r="3.2" fill="#9a7300"/>`};
+let placed=0,done=new Set();
+function addOrn(type,anim){
+ if(placed>=20)return;const [x,y]=SLOTS[FILL[placed++]];
+ const g=document.createElementNS(svgNS,'g');g.setAttribute('transform',`translate(${x} ${y})`);
+ g.innerHTML=`<g class="orn ${anim?'new':'shown'}" style="animation-delay:${anim?0:-(placed*0.37)}s">${ORN[type]()}</g>`+(anim?`<circle class="burst" r="16" fill="none" stroke="#fff6a8" stroke-width="3"/>`:'');
+ $('orns').appendChild(g);
+}
+const pts=(R,r,n,rot=0)=>Array.from({length:n*2},(_,i)=>{const a=(i*Math.PI/n)+rot-Math.PI/2,rr=i%2?r:R;return`${(Math.cos(a)*rr).toFixed(1)},${(Math.sin(a)*rr).toFixed(1)}`}).join(' ');
+function starSVG(){
+ const tips=Array.from({length:8},(_,i)=>{const a=i*Math.PI/4-Math.PI/2;return`<circle cx="${(Math.cos(a)*50).toFixed(1)}" cy="${(Math.sin(a)*50).toFixed(1)}" r="4.5" fill="${['#e63946','#1d4ed8','#2b8a3e','#e0a100'][i%4]}"/>`}).join('');
+ return`<g transform="translate(200 18)"><circle class="glow" r="70" fill="url(#gS)"/><g class="spin"><polygon points="${pts(46,20,8)}" fill="#ffd23f" stroke="#c1121f" stroke-width="3" stroke-linejoin="round"/><polygon points="${pts(31,15,8,Math.PI/8)}" fill="#e63946"/>${tips}<circle r="14" fill="#fff" stroke="#1d4ed8" stroke-width="3"/><polygon points="${pts(10,4,4)}" fill="#c1121f"/><polygon points="${pts(10,4,4,Math.PI/4)}" fill="#1d4ed8" opacity=".85"/></g></g>`;
+}
+$('star').innerHTML=starSVG();
+$('ghost').innerHTML=`<g transform="translate(200 18)"><polygon points="${pts(46,20,8)}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/><text y="9" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">?</text></g>`;
+{const C=[[140,140,200,178,256,132],[105,246,200,292,300,232],[80,352,200,402,325,338],[55,452,200,506,350,442]],COL=['#ffeb3b','#ff5252','#40c4ff','#69f0ae','#ff9100','#e040fb'];
+ let h='',k=0;C.forEach(([x0,y0,cx,cy,x1,y1])=>{h+=`<path d="M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}" fill="none" stroke="#e8c15a" stroke-width="1.6" opacity=".8"/>`;
+  for(let t=.08;t<.96;t+=.12){const x=(1-t)**2*x0+2*(1-t)*t*cx+t*t*x1,y=(1-t)**2*y0+2*(1-t)*t*cy+t*t*y1;h+=`<circle class="lt" cx="${x.toFixed(1)}" cy="${(y+2).toFixed(1)}" r="3.6" fill="${COL[k%6]}" style="animation-delay:${(k*.23%1.8).toFixed(2)}s"/>`;k++}});
+ $('lights').innerHTML=h;}
+
+function updCount(){$('cn').textContent=placed;$('fn').textContent=placed}
+function showStar(anim){$('star').classList.add('on');if(anim)setTimeout(()=>$('modal').classList.add('on'),1400)}
+$('mclose').onclick=()=>$('modal').classList.remove('on');
+function save(){try{localStorage.setItem('yalynka-tp5',JSON.stringify([...done]))}catch(e){}}
+function markDone(id){const sec=$(id.replace(/[ab]$/,'').replace('t5','t5'))||null;
+ const card=id==='t8a'||id==='t8b'?$('t8'):$(id);
+ if(id==='t8a'||id==='t8b'){if(done.has('t8a')&&done.has('t8b'))card.classList.add('done')}else card.classList.add('done');}
+function award(id,anim=true){
+ if(done.has(id))return false;done.add(id);
+ AW[id].forEach((t,i)=>anim?setTimeout(()=>{addOrn(t,true);updCount();if(placed===20)showStar(true)},350*i+150):addOrn(t,false));
+ markDone(id);if(!anim)updCount();save();return true;
+}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+const WORD=n=>n===1?'іграшку':n<5?'іграшки':'іграшок';
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.chk[data-t]');if(!b)return;const id=b.dataset.t,fb=$('fb-'+id);
+ const m=CHECK[id]();
+ if(m){fb.className='fb bad';fb.textContent=m;return}
+ const n=AW[id].length,isNew=award(id,true);
+ fb.className='fb ok';fb.textContent=isNew?`Чудово! На ялинку додано ${n} ${WORD(n)}.`:'Правильно! Це завдання вже виконано.';
+ if(isNew){toast(`+${n} ${WORD(n)} на ялинці!`);const f=$('fab');f.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:500})}
+});
+$('fab').onclick=()=>$('treecol').scrollIntoView({behavior:'smooth'});
+let rs=0;$('rst').onclick=()=>{
+ if(!rs){rs=1;$('rst').textContent='Точно? Натисни ще раз';setTimeout(()=>{rs=0;$('rst').textContent='Почати спочатку'},3000);return}
+ try{localStorage.removeItem('yalynka-tp5')}catch(e){}
+ done.clear();placed=0;ballN=0;$('orns').innerHTML='';$('star').classList.remove('on');updCount();
+ document.querySelectorAll('.task').forEach(t=>t.classList.remove('done'));document.querySelectorAll('.fb').forEach(f=>{f.textContent='';f.className='fb'});
+ document.querySelectorAll('.doc').forEach(makeDoc);document.querySelectorAll('select.m,.num').forEach(s=>s.value='');document.querySelectorAll('.mc').forEach(c=>c.classList.remove('ok','bad'));
+ rs=0;$('rst').textContent='Почати спочатку';scrollTo({top:0,behavior:'smooth'});
+};
+
+/* ---------- snow ---------- */
+{const cv=$('snow'),cx=cv.getContext('2d');let W,H,F=[];const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const rsz=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;const n=Math.round(W*H/9000);F=Array.from({length:Math.min(n,220)},()=>({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.8,v:.3+Math.random()*.8,p:Math.random()*6.28}))};
+ rsz();addEventListener('resize',rsz);
+ const draw=()=>{cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.92)';for(const f of F){cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();if(!still){f.y+=f.v;f.p+=.01;f.x+=Math.sin(f.p)*.35;if(f.y>H+3){f.y=-3;f.x=Math.random()*W}}}if(!still)requestAnimationFrame(draw)};draw();}
+
+/* ---------- boot & state ---------- */
+const hot=window.claude?.hot;
+function collect(){return{done:[...done],eds:Object.fromEntries(Object.entries(EDS).map(([k,e])=>[k,e.innerHTML])),sel:Object.fromEntries([...document.querySelectorAll('select.m,.num')].map(s=>[s.id,s.value]))}}
+function start(d){
+ d=d||{};document.querySelectorAll('.doc').forEach(makeDoc);
+ if(d.eds)for(const[k,h]of Object.entries(d.eds))if(EDS[k]){EDS[k].innerHTML=h;EDS[k].dispatchEvent(new Event('input'))}
+ if(d.sel)for(const[k,v]of Object.entries(d.sel)){const s=$(k);if(s)s.value=v}
+ let list=d.done;if(!list){try{list=JSON.parse(localStorage.getItem('yalynka-tp5')||'[]')}catch(e){list=[]}}
+ ORDER.filter(id=>list.includes(id)).forEach(id=>award(id,false));
+ updCount();if(placed===20)showStar(false);
+ hot?.snapshot?.(collect);
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
